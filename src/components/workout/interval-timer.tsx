@@ -5,7 +5,6 @@ import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Pause, Play, SkipForward, Check, Square } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export interface TimerEntry {
   id: string;
@@ -193,10 +192,11 @@ export function IntervalTimer({ sessionId, entries, startedAtMs }: Props) {
             {t("rest")}
           </p>
           <p className="mt-2 text-7xl font-bold tabular-nums">{remaining}</p>
-          <p className="mt-1 text-sm text-muted-foreground">sn</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("seconds")}</p>
           <div className="mt-4 flex justify-center gap-3">
             <Button
               variant="outline"
+              aria-label={running ? t("pause") : t("resume")}
               onClick={() => setRunning((r) => !r)}
               size="lg"
             >

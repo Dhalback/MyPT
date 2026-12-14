@@ -1,4 +1,5 @@
-import { auth, signOut } from "@/auth";
+import { signOut } from "@/auth";
+import { requireUserId } from "@/lib/require-user-id";
 import { getUserById, getWeeklyWorkoutCount } from "@/db/queries";
 import { fullProfileTargets } from "@/lib/calories";
 import { setRequestLocale, getTranslations } from "next-intl/server";
@@ -15,10 +16,11 @@ export default async function ProfilePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  const user = await getUserById(session!.user.id);
+  const userId = await requireUserId(locale);
+  const user = await getUserById(userId);
   if (!user) {
-    return <div>Not found</div>;
+    const t = await getTranslations("profile");
+    return <div>{t("notFound")}</div>;
   }
 
   let targets: ReturnType<typeof fullProfileTargets> | null = null;

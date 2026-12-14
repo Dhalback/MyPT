@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { LocaleSwitcher } from "./locale-switcher";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { ArrowLeft, Settings } from "lucide-react";
@@ -36,7 +38,7 @@ export function TopBar({ showSettings = true }: { showSettings?: boolean }) {
     <header className="safe-top sticky top-0 z-20 bg-background/85 backdrop-blur">
       <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
         <Link href="/" aria-label="MyPT." className="flex items-center">
-          <img
+          <Image
             src="/mypt.svg"
             alt="MyPT."
             className="h-6 w-auto"
@@ -53,7 +55,7 @@ export function TopBar({ showSettings = true }: { showSettings?: boolean }) {
             <Settings className="h-[22px] w-[22px]" />
           </Link>
         ) : (
-          <span className="h-10 w-10" aria-hidden />
+          <LocaleSwitcher />
         )}
       </div>
     </header>

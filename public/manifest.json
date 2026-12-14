@@ -1,7 +1,7 @@
 {
-  "name": "MyPT. — Personal Trainer",
+  "name": "MyPT. — Tu entrenador personal",
   "short_name": "MyPT.",
-  "description": "AI destekli kalori ve beslenme takibi",
+  "description": "Seguimiento de calorías y nutrición con IA",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,3 +1,5 @@
+import { exerciseName } from "@/i18n/exercises";
+import { defaultLocale, locales } from "@/i18n/locales";
 import { auth } from "@/auth";
 import { db } from "@/db/client";
 import { coachMessages, workoutSessions, workoutEntries, exercises } from "@/db/schema";
@@ -9,7 +11,7 @@ import {
 import { fullProfileTargets } from "@/lib/calories";
 import { generateCoachReply, type CoachHistoryItem } from "@/lib/ai/coach";
 import { startOfLocalDay, endOfLocalDay } from "@/lib/utils";
-import { and, asc, desc, eq, gte, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -31,7 +33,7 @@ export async function GET() {
 
 const PostBody = z.object({
   content: z.string().min(1).max(2000),
-  locale: z.enum(["tr", "en"]).default("tr"),
+  locale: z.enum(locales).default(defaultLocale),
 });
 
 export async function POST(req: Request) {
@@ -92,7 +94,7 @@ export async function POST(req: Request) {
   const recentWorkouts = await Promise.all(
     recentSessions.map(async (s) => {
       const entries = await db
-        .select({ name: exercises.nameTr, slug: exercises.slug })
+        .select({ exercise: exercises })
         .from(workoutEntries)
         .leftJoin(exercises, eq(workoutEntries.exerciseId, exercises.id))
         .where(eq(workoutEntries.sessionId, s.id));
@@ -101,7 +103,7 @@ export async function POST(req: Request) {
       const daysAgo = Math.round((Date.now() - startedAt.getTime()) / 86400000);
       return {
         daysAgo,
-        exercises: entries.map((e) => e.name ?? e.slug ?? "?"),
+        exercises: entries.map((e) => exerciseName(e.exercise, locale)),
         durationMin: s.totalDurationSec ? Math.round(s.totalDurationSec / 60) : null,
       };
     }),
@@ -157,10 +159,7 @@ export async function POST(req: Request) {
   if (reply.trim().length < 5) {
     return NextResponse.json(
       {
-        error:
-          locale === "tr"
-            ? "Koç boş yanıt verdi. Tekrar dene."
-            : "Coach returned empty reply. Try again.",
+        error: "AI generation failed",
         userMsg,
       },
       { status: 502 },

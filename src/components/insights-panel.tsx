@@ -1,5 +1,6 @@
 "use client";
 
+import { useRequestError } from "@/i18n/use-request-error";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ export function InsightsPanel({ initial }: { initial: AiSuggestion[] }) {
   const locale = useLocale();
   const [items, setItems] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const requestError = useRequestError();
   const [error, setError] = useState<string | null>(null);
 
   async function generate() {
@@ -21,22 +23,22 @@ export function InsightsPanel({ initial }: { initial: AiSuggestion[] }) {
       const res = await fetch("/api/insights", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ locale: locale === "en" ? "en" : "tr", windowDays: 3 }),
+        body: JSON.stringify({ locale, windowDays: 3 }),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(j.error ?? "Failed");
+        setError(requestError(res.status));
+        return;
       }
       const data = (await res.json()) as { suggestion: AiSuggestion };
       setItems((prev) => [data.suggestion, ...prev]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
     } finally {
       setBusy(false);
     }
   }
 
-  const dateFmt = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+  const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, {
     day: "numeric",
     month: "long",
     hour: "2-digit",

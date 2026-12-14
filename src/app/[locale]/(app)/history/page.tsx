@@ -1,7 +1,7 @@
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/require-user-id";
 import { db } from "@/db/client";
 import { meals as mealsTable } from "@/db/schema";
-import { eq, desc, gte } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { SectionGroup, Row } from "@/components/ui/section";
 import { formatTime, dayKey } from "@/lib/utils";
@@ -16,8 +16,7 @@ export default async function HistoryPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  const userId = session!.user.id;
+  const userId = await requireUserId(locale);
 
   const rows = await db
     .select()
@@ -45,7 +44,7 @@ export default async function HistoryPage({
     groups.get(k)!.push(r);
   }
 
-  const dayFmt = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+  const dayFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -76,15 +75,15 @@ export default async function HistoryPage({
 
       <section className="space-y-1.5">
         <h2 className="px-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Son 14 Gün
+          {tCommon("lastDays", { n: 14 })}
         </h2>
-        <WeeklyBars series={series14} label={`Ortalama: ${avg14} kcal`} />
+        <WeeklyBars series={series14} label={tCommon("avgKcal", { n: avg14 })} />
       </section>
 
       <div className="grid grid-cols-3 gap-px rounded-2xl bg-border overflow-hidden">
-        <StatCell label="Ortalama" value={`${avg14}`} unit={tCommon("kcal")} />
-        <StatCell label="Gün" value={`${loggedDays}`} unit="/14" />
-        <StatCell label="Toplam" value={`${Math.round(totalKcal / 1000)}k`} unit={tCommon("kcal")} />
+        <StatCell label={t("average")} value={`${avg14}`} unit={tCommon("kcal")} />
+        <StatCell label={t("days")} value={`${loggedDays}`} unit="/14" />
+        <StatCell label={t("total")} value={`${Math.round(totalKcal / 1000)}k`} unit={tCommon("kcal")} />
       </div>
 
       {Array.from(groups.entries()).map(([k, items]) => {

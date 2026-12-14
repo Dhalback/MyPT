@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { setRequestLocale, getMessages } from "next-intl/server";
+import { setRequestLocale, getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
 import { RegisterSW } from "@/components/register-sw";
@@ -17,12 +17,21 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "MyPT. — Personal Trainer",
-    template: "%s · MyPT.",
-  },
-  description: "AI destekli kalori ve beslenme takibi",
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "app" });
+  return {
+    ...appMetadata,
+    title: { default: `MyPT. — ${t("tagline")}`, template: "%s · MyPT." },
+    description: t("description"),
+  };
+}
+
+const appMetadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

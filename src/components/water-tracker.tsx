@@ -12,11 +12,7 @@ interface Props {
   initialLastLog?: WaterLog | null;
 }
 
-const PRESETS = [
-  { label: "Bardak", labelEn: "Glass", ml: 200 },
-  { label: "Şişe", labelEn: "Bottle", ml: 500 },
-  { label: "Büyük", labelEn: "Large", ml: 750 },
-];
+const PRESETS = [200, 500, 750];
 
 export function WaterTracker({ initialTotalMl, targetMl, initialLastLog }: Props) {
   const t = useTranslations("water");
@@ -97,18 +93,18 @@ export function WaterTracker({ initialTotalMl, targetMl, initialLastLog }: Props
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
-          {PRESETS.map((p) => (
+          {PRESETS.map((ml) => (
             <button
-              key={p.ml}
+              key={ml}
               type="button"
               disabled={pending}
-              onClick={() => add(p.ml)}
+              onClick={() => add(ml)}
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 rounded-xl border border-border bg-muted/40 px-2 py-2.5 text-[11px] font-medium transition-colors",
                 "hover:bg-foreground/[0.06] active:scale-[0.97] disabled:opacity-50",
               )}
             >
-              <span className="text-base font-semibold">+{p.ml}</span>
+              <span className="text-base font-semibold">+{ml}</span>
               <span className="text-muted-foreground">ml</span>
             </button>
           ))}

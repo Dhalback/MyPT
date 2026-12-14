@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/require-user-id";
 import { db } from "@/db/client";
 import { weightLogs } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
@@ -13,11 +13,11 @@ export default async function WeightPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
+  const userId = await requireUserId(locale);
   const rows = await db
     .select()
     .from(weightLogs)
-    .where(eq(weightLogs.userId, session!.user.id))
+    .where(eq(weightLogs.userId, userId))
     .orderBy(desc(weightLogs.loggedAt))
     .limit(200);
 

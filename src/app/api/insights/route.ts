@@ -1,3 +1,4 @@
+import { defaultLocale, locales } from "@/i18n/locales";
 import { auth } from "@/auth";
 import { db } from "@/db/client";
 import {
@@ -26,7 +27,7 @@ export async function GET() {
 
 const PostBody = z.object({
   windowDays: z.number().int().min(1).max(14).default(3),
-  locale: z.enum(["tr", "en"]).default("tr"),
+  locale: z.enum(locales).default(defaultLocale),
 });
 
 export async function POST(req: Request) {
@@ -125,10 +126,7 @@ export async function POST(req: Request) {
   if (suggestion.trim().length < 10) {
     return NextResponse.json(
       {
-        error:
-          locale === "tr"
-            ? "AI boş yanıt verdi. Lütfen tekrar dene."
-            : "AI returned an empty response. Please try again.",
+        error: "AI generation failed",
       },
       { status: 502 },
     );

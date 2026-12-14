@@ -16,7 +16,8 @@
     "weight": "Kilo Geçmişi",
     "friends": "Arkadaşlar",
     "signin": "Giriş Yap",
-    "signout": "Çıkış Yap"
+    "signout": "Çıkış Yap",
+    "primary": "Ana menü"
   },
   "weight": {
     "title": "Kilo Geçmişi",
@@ -26,7 +27,8 @@
     "sinceStart": "başlangıca göre",
     "trend": "Trend",
     "history": "Kayıtlar",
-    "empty": "Henüz tartı kaydı yok."
+    "empty": "Henüz tartı kaydı yok.",
+    "confirmDelete": "Bu kaydı sil?"
   },
   "friends": {
     "title": "Arkadaşlar",
@@ -50,7 +52,14 @@
     "weight": "Kilo",
     "currentWeight": "Mevcut Kilo",
     "monthlyDelta": "30 günlük değişim",
-    "nothingShared": "Bu arkadaş hiçbir veriyi paylaşmıyor."
+    "nothingShared": "Bu arkadaş hiçbir veriyi paylaşmıyor.",
+    "confirmRemove": "Arkadaşı çıkar?",
+    "unavailable": "İstek gönderilemedi.",
+    "summaryError": "Özet yüklenemedi.",
+    "notFound": "Kullanıcı bulunamadı",
+    "selfRequest": "Kendine istek atamazsın",
+    "alreadyFriends": "Zaten arkadaşsınız",
+    "pending": "Bekleyen istek var"
   },
   "privacy": {
     "title": "Gizlilik",
@@ -73,7 +82,9 @@
       "q2": "Hangi antrenmanı yapayım?",
       "q3": "Yeterli su içtim mi?",
       "q4": "Motivasyon istiyorum"
-    }
+    },
+    "confirmClear": "Sohbeti temizle?",
+    "today": "Bugün"
   },
   "settings": {
     "title": "Ayarlar",
@@ -104,7 +115,9 @@
     "empty": "Bugün henüz bir şey eklemedin. Aşağıdan başla.",
     "addMeal": "Yemek Ekle",
     "noGoal": "Önce profilini doldur: boy, kilo, yaş.",
-    "completeProfile": "Profili Tamamla"
+    "completeProfile": "Profili Tamamla",
+    "macros": "Makro Dağılımı",
+    "mealsToday": "Bugünkü Öğünler"
   },
   "log": {
     "title": "Yemek Ekle",
@@ -118,11 +131,20 @@
     "save": "Kaydet",
     "edit": "Düzenle",
     "totalCalories": "Toplam Kalori",
-    "items": "Öğeler"
+    "items": "Öğeler",
+    "description": "Açıklama",
+    "when": "Zaman",
+    "date": "Tarih",
+    "nutrients": "Besin Değerleri",
+    "adjust": "AI tahminini manuel düzeltebilirsin.",
+    "confirmDelete": "Bu öğünü silmek istediğinden emin misin?"
   },
   "history": {
     "title": "Geçmiş",
-    "noData": "Henüz kayıt yok."
+    "noData": "Henüz kayıt yok.",
+    "average": "Ortalama",
+    "days": "Gün",
+    "total": "Toplam"
   },
   "insights": {
     "title": "Öneriler",
@@ -171,7 +193,10 @@
     "targetCalories": "Hedef Kalori",
     "save": "Kaydet",
     "saved": "Kaydedildi",
-    "locale": "Dil"
+    "locale": "Dil",
+    "usernamePlaceholder": "kullaniciadi",
+    "usernameTaken": "Bu kullanıcı adı kullanılıyor.",
+    "notFound": "Profil bulunamadı."
   },
   "common": {
     "loading": "Yükleniyor...",
@@ -180,7 +205,18 @@
     "cancel": "Vazgeç",
     "delete": "Sil",
     "kcal": "kcal",
-    "g": "g"
+    "g": "g",
+    "save": "Kaydet",
+    "lastDays": "Son {n} gün",
+    "avgKcal": "Ortalama {n} kcal",
+    "target": "Hedef",
+    "proteinShort": "P",
+    "carbsShort": "K",
+    "fatShort": "Y",
+    "profileRequired": "Önce profilini doldur (boy, kilo, doğum yılı, cinsiyet).",
+    "invalid": "Bilgilerini kontrol edip tekrar dene.",
+    "aiError": "Yapay zeka isteğini işleyemedi. Tekrar dene.",
+    "unauthorized": "Tekrar giriş yap."
   },
   "water": {
     "title": "Su",
@@ -213,6 +249,21 @@
     "regenerate": "Yeniden Üret",
     "startThisPlan": "Bu Planı Başlat",
     "orPickManually": "Veya Kendin Seç",
-    "thinking": "Düşünüyor..."
+    "thinking": "Düşünüyor...",
+    "remove": "Kaldır",
+    "pause": "Duraklat",
+    "resume": "Devam et",
+    "seconds": "sn",
+    "inProgress": "Devam ediyor",
+    "categories": {
+      "chest": "Göğüs",
+      "back": "Sırt",
+      "legs": "Bacak",
+      "core": "Karın",
+      "arms": "Kol",
+      "shoulder": "Omuz",
+      "cardio": "Kardiyo",
+      "fullbody": "Tüm Vücut"
+    }
   }
 }

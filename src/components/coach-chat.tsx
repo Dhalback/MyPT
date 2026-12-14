@@ -1,5 +1,6 @@
 "use client";
 
+import { useRequestError } from "@/i18n/use-request-error";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Send, Sparkles, Trash2 } from "lucide-react";
@@ -18,6 +19,7 @@ export function CoachChat({ initial }: Props) {
   const [messages, setMessages] = useState<CoachMessage[]>(initial);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const requestError = useRequestError();
   const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -35,27 +37,27 @@ export function CoachChat({ initial }: Props) {
       const res = await fetch("/api/coach", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ content, locale: locale === "en" ? "en" : "tr" }),
+        body: JSON.stringify({ content, locale }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         userMsg?: CoachMessage;
         assistantMsg?: CoachMessage;
-        error?: string;
       };
       if (data.userMsg) setMessages((m) => [...m, data.userMsg!]);
       if (!res.ok) {
-        throw new Error(data.error ?? "Failed");
+        setError(requestError(res.status));
+        return;
       }
       if (data.assistantMsg) setMessages((m) => [...m, data.assistantMsg!]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
     } finally {
       setBusy(false);
     }
   }
 
   async function clearAll() {
-    if (!confirm(locale === "en" ? "Clear all chat?" : "Sohbeti temizle?")) return;
+    if (!confirm(t("confirmClear"))) return;
     const res = await fetch("/api/coach", { method: "DELETE" });
     if (res.ok) setMessages([]);
   }
@@ -108,7 +110,7 @@ export function CoachChat({ initial }: Props) {
           (() => {
             const todayKey = dayKey(new Date());
             const dayFmt = new Intl.DateTimeFormat(
-              locale === "en" ? "en-GB" : "tr-TR",
+              locale === "en" ? "en-GB" : locale,
               { day: "numeric", month: "long" },
             );
             let lastShownDay: string | null = null;
@@ -126,9 +128,7 @@ export function CoachChat({ initial }: Props) {
                     <div className="my-2 flex items-center justify-center">
                       <span className="rounded-full bg-muted px-3 py-1 text-[11px] font-medium text-muted-foreground">
                         {mDay === todayKey
-                          ? locale === "en"
-                            ? "Today"
-                            : "Bugün"
+                          ? t("today")
                           : dayFmt.format(at)}
                       </span>
                     </div>

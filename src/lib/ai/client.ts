@@ -5,7 +5,6 @@ const baseURL = process.env.ZAI_BASE_URL ?? "https://api.z.ai/api/paas/v4/";
 
 if (!apiKey) {
   // Only throw at call time; module may be imported in build contexts.
-  // eslint-disable-next-line no-console
   console.warn("ZAI_API_KEY is not set — AI calls will fail at runtime.");
 }
 

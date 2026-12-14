@@ -5,16 +5,16 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatTime(date: Date, locale: string = "tr") {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", {
+export function formatTime(date: Date, locale: string = "es") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   }).format(date);
 }
 
-export function formatDate(date: Date, locale: string = "tr") {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", {
+export function formatDate(date: Date, locale: string = "es") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",

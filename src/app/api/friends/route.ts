@@ -127,10 +127,10 @@ export async function POST(req: Request) {
     .where(eq(users.username, username))
     .limit(1);
   if (!target[0]) {
-    return NextResponse.json({ error: "Kullanıcı bulunamadı" }, { status: 404 });
+    return NextResponse.json({ error: "notFound" }, { status: 404 });
   }
   if (target[0].id === session.user.id) {
-    return NextResponse.json({ error: "Kendine istek atamazsın" }, { status: 400 });
+    return NextResponse.json({ error: "selfRequest" }, { status: 400 });
   }
 
   // Check existing friendship in any direction
@@ -153,10 +153,10 @@ export async function POST(req: Request) {
 
   if (existing[0]) {
     if (existing[0].status === "accepted") {
-      return NextResponse.json({ error: "Zaten arkadaşsınız" }, { status: 400 });
+      return NextResponse.json({ error: "alreadyFriends" }, { status: 400 });
     }
     if (existing[0].status === "pending") {
-      return NextResponse.json({ error: "Bekleyen istek var" }, { status: 400 });
+      return NextResponse.json({ error: "pending" }, { status: 400 });
     }
   }
 

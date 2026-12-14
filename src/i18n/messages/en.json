@@ -16,7 +16,8 @@
     "weight": "Weight",
     "friends": "Friends",
     "signin": "Sign in",
-    "signout": "Sign out"
+    "signout": "Sign out",
+    "primary": "Primary navigation"
   },
   "weight": {
     "title": "Weight",
@@ -26,7 +27,8 @@
     "sinceStart": "since start",
     "trend": "Trend",
     "history": "History",
-    "empty": "No weight entries yet."
+    "empty": "No weight entries yet.",
+    "confirmDelete": "Delete this entry?"
   },
   "friends": {
     "title": "Friends",
@@ -50,7 +52,14 @@
     "weight": "Weight",
     "currentWeight": "Current weight",
     "monthlyDelta": "30-day change",
-    "nothingShared": "This friend isn't sharing any data."
+    "nothingShared": "This friend isn't sharing any data.",
+    "confirmRemove": "Remove friend?",
+    "unavailable": "Could not send the request.",
+    "summaryError": "Could not load the summary.",
+    "notFound": "User not found.",
+    "selfRequest": "You cannot send yourself a request.",
+    "alreadyFriends": "You are already friends.",
+    "pending": "A request is already pending."
   },
   "privacy": {
     "title": "Privacy",
@@ -73,7 +82,9 @@
       "q2": "Which workout today?",
       "q3": "Did I drink enough water?",
       "q4": "Give me motivation"
-    }
+    },
+    "confirmClear": "Clear all chat?",
+    "today": "Today"
   },
   "settings": {
     "title": "Settings",
@@ -104,7 +115,9 @@
     "empty": "Nothing logged today. Start below.",
     "addMeal": "Log meal",
     "noGoal": "Fill your profile first: height, weight, age.",
-    "completeProfile": "Complete profile"
+    "completeProfile": "Complete profile",
+    "macros": "Macronutrient breakdown",
+    "mealsToday": "Today’s meals"
   },
   "log": {
     "title": "Log Meal",
@@ -118,11 +131,20 @@
     "save": "Save",
     "edit": "Edit",
     "totalCalories": "Total calories",
-    "items": "Items"
+    "items": "Items",
+    "description": "Description",
+    "when": "Date and time",
+    "date": "Date",
+    "nutrients": "Nutrition facts",
+    "adjust": "You can adjust the AI estimates.",
+    "confirmDelete": "Delete this meal?"
   },
   "history": {
     "title": "History",
-    "noData": "No records yet."
+    "noData": "No records yet.",
+    "average": "Average",
+    "days": "Days",
+    "total": "Total"
   },
   "insights": {
     "title": "Insights",
@@ -171,7 +193,10 @@
     "targetCalories": "Target calories",
     "save": "Save",
     "saved": "Saved",
-    "locale": "Language"
+    "locale": "Language",
+    "usernamePlaceholder": "username",
+    "usernameTaken": "That username is taken.",
+    "notFound": "Profile not found."
   },
   "common": {
     "loading": "Loading...",
@@ -180,7 +205,18 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "kcal": "kcal",
-    "g": "g"
+    "g": "g",
+    "save": "Save",
+    "lastDays": "Last {n} days",
+    "avgKcal": "Average of {n} kcal",
+    "target": "Target",
+    "proteinShort": "P",
+    "carbsShort": "C",
+    "fatShort": "F",
+    "profileRequired": "Enter your height, weight, birth year and sex in your profile first.",
+    "invalid": "Check your entries and try again.",
+    "aiError": "The AI could not process your request. Try again.",
+    "unauthorized": "Please sign in again."
   },
   "water": {
     "title": "Water",
@@ -213,6 +249,21 @@
     "regenerate": "Regenerate",
     "startThisPlan": "Start This Plan",
     "orPickManually": "Or Pick Manually",
-    "thinking": "Thinking..."
+    "thinking": "Thinking...",
+    "remove": "Remove exercise",
+    "pause": "Pause",
+    "resume": "Resume",
+    "seconds": "seconds",
+    "inProgress": "In progress",
+    "categories": {
+      "chest": "Chest",
+      "back": "Back",
+      "legs": "Legs",
+      "core": "Core",
+      "arms": "Arms",
+      "shoulder": "Shoulder",
+      "cardio": "Cardio",
+      "fullbody": "Full body"
+    }
   }
 }

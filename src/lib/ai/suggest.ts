@@ -1,4 +1,13 @@
+import { defaultLocale, type Locale } from "@/i18n/locales";
 import { ai, MODEL } from "./client";
+
+const SYSTEM_ES = `Eres un entrenador personal y orientador de nutrición. Responde en español latinoamericano.
+Da una sola recomendación práctica en dos a cuatro frases, con un tono cercano y profesional.
+Usa los datos del perfil, el objetivo y las comidas recientes. Cita las cifras relevantes.
+Para bajar de peso, ten en cuenta las proteínas, la fibra y la saciedad. Para mantenerlo,
+considera los macronutrientes pendientes. Para subir de peso, sugiere alimentos concretos
+según lo que falte para alcanzar la meta. Evita el alarmismo y las restricciones extremas.
+No des consejos médicos.`;
 
 const SYSTEM_TR = `Sen kişisel bir antrenör ve beslenme uzmanısın. Kullanıcının profilini, hedefini ve
 son günlerdeki yemek loglarını okuyarak KISA (2-4 cümle), uygulanabilir bir öneri ver.
@@ -61,6 +70,8 @@ BAD: "You ate 1033 kcal, target 2629 — fill the huge gap with 150g chicken."
 GOOD (lose goal): "You ate 1033 kcal, well below target — perfect for fat loss. Protein at 43g (target 158g) is low; add 200g Greek yogurt before bed to preserve muscle."
 GOOD (gain goal): "You ate 1033 kcal, target 2629. Add 100g rice + 150g chicken at dinner to hit both calorie and protein targets."`;
 
+const prompts = { es: SYSTEM_ES, en: SYSTEM_EN, tr: SYSTEM_TR };
+
 export interface SuggestContext {
   profile: {
     sex?: string | null;
@@ -90,14 +101,14 @@ export interface SuggestContext {
 
 export async function generateSuggestion(
   ctx: SuggestContext,
-  locale: "tr" | "en" = "tr",
+  locale: Locale = defaultLocale,
 ): Promise<string> {
   const userPayload = JSON.stringify(ctx, null, 2);
 
   const completion = await ai.chat.completions.create({
     model: MODEL,
     messages: [
-      { role: "system", content: locale === "en" ? SYSTEM_EN : SYSTEM_TR },
+      { role: "system", content: prompts[locale] },
       { role: "user", content: userPayload },
     ],
     temperature: 0.7,

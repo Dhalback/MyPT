@@ -1,3 +1,4 @@
+import { defaultLocale, locales } from "../i18n/locales";
 import { sql } from "drizzle-orm";
 import {
   sqliteTable,
@@ -22,7 +23,7 @@ export const users = sqliteTable("user", {
 
   // MyPT profile extension
   username: text("username").unique(),
-  locale: text("locale", { enum: ["tr", "en"] }).default("tr"),
+  locale: text("locale", { enum: locales }).default(defaultLocale),
   sex: text("sex", { enum: ["male", "female"] }),
   birthYear: integer("birth_year"),
   heightCm: real("height_cm"),
@@ -156,7 +157,7 @@ export const aiSuggestions = sqliteTable(
       .notNull()
       .default(sql`(unixepoch() * 1000)`),
     windowDays: integer("window_days").notNull().default(1),
-    locale: text("locale", { enum: ["tr", "en"] }).notNull().default("tr"),
+    locale: text("locale", { enum: locales }).notNull().default(defaultLocale),
     suggestionText: text("suggestion_text").notNull(),
     dismissed: integer("dismissed", { mode: "boolean" }).notNull().default(false),
   },

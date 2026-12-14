@@ -66,7 +66,7 @@ export function BottomNav() {
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t("primary")}
       className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/90 backdrop-blur-xl"
     >
       <div className="relative mx-auto max-w-md px-1 pt-1">

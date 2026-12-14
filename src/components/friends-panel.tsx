@@ -1,9 +1,8 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionGroup } from "@/components/ui/section";
 import { Check, ChevronRight, Loader2, Search, UserPlus, X } from "lucide-react";
@@ -21,9 +20,15 @@ interface FriendsData {
   outgoing: Array<{ friendshipId: string; user: UserLite }>;
 }
 
+async function loadFriends(): Promise<FriendsData> {
+  const response = await fetch("/api/friends");
+  if (!response.ok) throw new Error();
+  return response.json();
+}
+
 export function FriendsPanel() {
+  const tCommon = useTranslations("common");
   const t = useTranslations("friends");
-  const locale = useLocale();
   const [data, setData] = useState<FriendsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -31,24 +36,19 @@ export function FriendsPanel() {
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function refresh() {
-    const r = await fetch("/api/friends");
-    if (r.ok) {
-      const d = (await r.json()) as FriendsData;
-      setData(d);
-    }
-    setLoading(false);
+  function refresh() {
+    return loadFriends().then(setData).catch(() => setError(tCommon("error")));
   }
 
   useEffect(() => {
-    refresh();
-  }, []);
+    loadFriends()
+      .then(setData)
+      .catch(() => setError(tCommon("error")))
+      .finally(() => setLoading(false));
+  }, [tCommon]);
 
   useEffect(() => {
-    if (q.trim().length < 2) {
-      setSearchResults([]);
-      return;
-    }
+    if (q.trim().length < 2) return;
     const tm = setTimeout(async () => {
       setSearching(true);
       const r = await fetch(`/api/users/search?q=${encodeURIComponent(q.trim())}`);
@@ -70,7 +70,10 @@ export function FriendsPanel() {
     });
     if (!r.ok) {
       const j = (await r.json().catch(() => ({}))) as { error?: string };
-      setError(j.error ?? "Failed");
+      const key = j.error;
+      setError(key && ["notFound", "selfRequest", "alreadyFriends", "pending"].includes(key)
+        ? t(key)
+        : t("unavailable"));
       return;
     }
     await refresh();
@@ -88,7 +91,7 @@ export function FriendsPanel() {
   }
 
   async function remove(id: string) {
-    if (!confirm(locale === "en" ? "Remove friend?" : "Arkadaşı çıkar?")) return;
+    if (!confirm(t("confirmRemove"))) return;
     await fetch(`/api/friends/${id}`, { method: "DELETE" });
     await refresh();
   }
@@ -110,7 +113,10 @@ export function FriendsPanel() {
           <Search className="h-4 w-4 text-muted-foreground" />
           <Input
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setSearchResults([]);
+            }}
             placeholder={t("searchPlaceholder")}
             className="h-7 flex-1"
           />

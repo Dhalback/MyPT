@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/require-user-id";
 import { getMealsBetween, getUserById, getWeeklyWorkoutCount } from "@/db/queries";
 import { db } from "@/db/client";
 import { waterLogs } from "@/db/schema";
@@ -24,8 +24,7 @@ export default async function DashboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  const userId = session!.user.id;
+  const userId = await requireUserId(locale);
   const user = await getUserById(userId);
 
   const now = new Date();
@@ -82,12 +81,14 @@ export default async function DashboardPage({
       : null;
 
   const t = await getTranslations("dashboard");
+  const tCommon = await getTranslations("common");
+  const tWorkouts = await getTranslations("workouts");
 
   return (
     <div className="space-y-6">
       <header className="space-y-1 px-1">
         <p className="text-[13px] font-medium text-muted-foreground">
-          {new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+          {new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, {
             weekday: "long",
             day: "numeric",
             month: "long",
@@ -123,7 +124,7 @@ export default async function DashboardPage({
       {totals.calories > 0 && (
         <section className="space-y-1.5">
           <h2 className="px-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Makro Dağılımı
+            {t("macros")}
           </h2>
           <div className="rounded-2xl bg-card p-4">
             <MacroRing
@@ -145,19 +146,19 @@ export default async function DashboardPage({
 
       <section className="space-y-1.5">
         <h2 className="px-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Son 7 Gün
+          {tCommon("lastDays", { n: 7 })}
         </h2>
-        <WeeklyBars series={weekSeries} target={targets?.target} label={`Ortalama: ${avg7} kcal`} />
+        <WeeklyBars series={weekSeries} target={targets?.target} label={tCommon("avgKcal", { n: avg7 })} />
       </section>
 
       <Link href="/workouts" className="block">
         <Button variant="outline" size="lg" className="w-full">
           <Activity className="h-5 w-5" />
-          Antrenmanlar
+          {tWorkouts("title")}
         </Button>
       </Link>
 
-      <MealTimeline meals={mealsToday} title="Bugünkü Öğünler" />
+      <MealTimeline meals={mealsToday} title={t("mealsToday")} />
     </div>
   );
 }

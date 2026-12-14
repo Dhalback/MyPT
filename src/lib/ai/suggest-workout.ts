@@ -1,5 +1,17 @@
+import { defaultLocale, type Locale } from "@/i18n/locales";
 import { z } from "zod";
 import { ai, MODEL } from "./client";
+
+const SYSTEM_ES = `Eres un entrenador personal. Propón una rutina según el perfil, el objetivo y los
+entrenamientos de los últimos siete días. Elige de 4 a 7 ejercicios del catálogo.
+Usa exactamente los identificadores slug del catálogo, sin traducirlos ni inventar otros.
+Alterna los grupos musculares para evitar repetir los trabajados en los últimos siete días.
+Usa de 8 a 15 repeticiones con peso corporal y de 6 a 12 con carga. Para bajar de peso,
+combina cardio y cuerpo completo. Para mantenerlo, busca equilibrio e intensidad moderada.
+Para ganar masa muscular, prioriza grupos grandes con más series y menos repeticiones.
+Explica la elección en una o dos frases en español latinoamericano en el campo rationale.
+Devuelve solo JSON válido con este formato:
+{ "rationale": string, "entries": [{ "exerciseSlug": string, "sets": int (1-6), "reps": int (5-30) }] }`;
 
 const SYSTEM_TR = `Sen kişisel antrenörsün. Kullanıcının profil, hedef ve son 7 gün antrenmanına bakarak
 TEK BİR antrenman planı öner. Sadece geçerli JSON dön.
@@ -35,6 +47,8 @@ RULES:
 JSON schema:
 { "rationale": string, "entries": [{ "exerciseSlug": string, "sets": int (1-6), "reps": int (5-30) }] }`;
 
+const prompts = { es: SYSTEM_ES, en: SYSTEM_EN, tr: SYSTEM_TR };
+
 export const WorkoutPlanSchema = z.object({
   rationale: z.string().min(5),
   entries: z
@@ -61,18 +75,18 @@ export interface WorkoutSuggestContext {
   };
   recentBodyParts: string[]; // categories trained in last 7 days
   recentExerciseSlugs: string[];
-  availableCatalog: Array<{ slug: string; nameTr: string; nameEn: string; category: string; bodyweight: boolean }>;
+  availableCatalog: Array<{ slug: string; name: string; category: string; bodyweight: boolean }>;
 }
 
 export async function generateWorkoutPlan(
   ctx: WorkoutSuggestContext,
-  locale: "tr" | "en" = "tr",
+  locale: Locale = defaultLocale,
 ): Promise<WorkoutPlan> {
   const payload = JSON.stringify(ctx, null, 2);
   const completion = await ai.chat.completions.create({
     model: MODEL,
     messages: [
-      { role: "system", content: locale === "en" ? SYSTEM_EN : SYSTEM_TR },
+      { role: "system", content: prompts[locale] },
       { role: "user", content: payload },
     ],
     response_format: { type: "json_object" },

@@ -1,4 +1,5 @@
-import { auth } from "@/auth";
+import { exerciseName } from "@/i18n/exercises";
+import { requireUserId } from "@/lib/require-user-id";
 import { db } from "@/db/client";
 import { workoutSessions, workoutEntries, exercises } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -15,8 +16,7 @@ export default async function WorkoutSessionPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  const userId = session!.user.id;
+  const userId = await requireUserId(locale);
   const rows = await db
     .select()
     .from(workoutSessions)
@@ -44,10 +44,6 @@ export default async function WorkoutSessionPage({
 
   // If finished, show summary
   if (ws.endedAt) {
-    const endedAt =
-      ws.endedAt instanceof Date
-        ? ws.endedAt
-        : new Date(ws.endedAt as unknown as number);
     const durMin = ws.totalDurationSec ? Math.round(ws.totalDurationSec / 60) : 0;
     return (
       <div className="space-y-6">
@@ -56,17 +52,17 @@ export default async function WorkoutSessionPage({
             {formatDate(startedAt, locale)} · {formatTime(startedAt, locale)}
           </p>
           <h1 className="text-[34px] font-bold tracking-tight leading-tight">
-            {durMin}m
+            {durMin} min
           </h1>
         </header>
         <div className="rounded-2xl bg-card p-4">
           <ul className="space-y-3">
             {joinedEntries.map((j) => (
               <li key={j.entry.id} className="flex items-center justify-between gap-3">
-                <span className="truncate text-[15px]">
-                  {locale === "en" ? j.exercise?.nameEn : j.exercise?.nameTr}
+                <span className="text-[15px]">
+                  {exerciseName(j.exercise, locale)}
                 </span>
-                <span className="text-sm text-muted-foreground">
+                <span className="shrink-0 text-sm text-muted-foreground">
                   {j.entry.sets} × {j.entry.reps ?? "—"}
                 </span>
               </li>
@@ -80,7 +76,7 @@ export default async function WorkoutSessionPage({
   // Active session — show timer
   const timerEntries: TimerEntry[] = joinedEntries.map((j) => ({
     id: j.entry.id,
-    exerciseName: (locale === "en" ? j.exercise?.nameEn : j.exercise?.nameTr) ?? "—",
+    exerciseName: exerciseName(j.exercise, locale),
     sets: j.entry.sets,
     reps: j.entry.reps,
     restSec: j.exercise?.defaultRest ?? 60,

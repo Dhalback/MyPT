@@ -1,5 +1,7 @@
 "use client";
 
+import { useRequestError } from "@/i18n/use-request-error";
+import { exerciseName } from "@/i18n/exercises";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -9,17 +11,6 @@ import { SectionGroup } from "@/components/ui/section";
 import { Loader2, Plus, X, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Exercise } from "@/db/schema";
-
-const CATEGORY_LABELS: Record<string, { tr: string; en: string }> = {
-  chest: { tr: "Göğüs", en: "Chest" },
-  back: { tr: "Sırt", en: "Back" },
-  legs: { tr: "Bacak", en: "Legs" },
-  core: { tr: "Karın", en: "Core" },
-  arms: { tr: "Kol", en: "Arms" },
-  shoulder: { tr: "Omuz", en: "Shoulder" },
-  cardio: { tr: "Kardiyo", en: "Cardio" },
-  fullbody: { tr: "Tüm Vücut", en: "Full body" },
-};
 
 interface PickedEntry {
   exerciseId: string;
@@ -39,6 +30,7 @@ export function ExercisePicker() {
   const [picked, setPicked] = useState<PickedEntry[]>([]);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const requestError = useRequestError();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -62,7 +54,7 @@ export function ExercisePicker() {
         ...cur,
         {
           exerciseId: e.id,
-          exerciseName: locale === "en" ? e.nameEn : e.nameTr,
+          exerciseName: exerciseName(e, locale),
           defaultRest: e.defaultRest,
           sets: 3,
           reps: 10,
@@ -94,13 +86,14 @@ export function ExercisePicker() {
         }),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(j.error ?? "Failed");
+        setError(requestError(res.status));
+        return;
       }
       const data = (await res.json()) as { session: { id: string } };
       router.push(`/workouts/${data.session.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
+    } finally {
       setSubmitting(false);
     }
   };
@@ -128,7 +121,7 @@ export function ExercisePicker() {
                 </span>
                 <button
                   onClick={() => remove(i)}
-                  aria-label="Kaldır"
+                  aria-label={t("remove")}
                   className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-destructive"
                 >
                   <X className="h-4 w-4" />
@@ -171,7 +164,6 @@ export function ExercisePicker() {
         {categories.map((cat) => {
           const cExercises = catalog.filter((e) => e.category === cat);
           const isOpen = openCategory === cat;
-          const labels = CATEGORY_LABELS[cat] ?? { tr: cat, en: cat };
           return (
             <div
               key={cat}
@@ -183,7 +175,7 @@ export function ExercisePicker() {
                 className="flex w-full items-center justify-between gap-2 px-4 py-3.5 text-left hover:bg-foreground/[0.03]"
               >
                 <span className="text-[15px] font-medium">
-                  {locale === "en" ? labels.en : labels.tr}
+                  {t(`categories.${cat}`)}
                 </span>
                 <ChevronDown
                   className={cn(
@@ -214,7 +206,7 @@ export function ExercisePicker() {
                             {isPicked && <Plus className="h-3 w-3 rotate-45" />}
                           </span>
                           <span className="text-[14px]">
-                            {locale === "en" ? e.nameEn : e.nameTr}
+                            {exerciseName(e, locale)}
                           </span>
                         </button>
                       </li>

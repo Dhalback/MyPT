@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useRequestError } from "@/i18n/use-request-error";
+import { useLocale, useFormatter, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export function WeightTracker({ initial }: Props) {
+  const format = useFormatter();
+  const kg = (value: number) => format.number(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const t = useTranslations("weight");
   const tCommon = useTranslations("common");
   const locale = useLocale();
@@ -22,6 +25,7 @@ export function WeightTracker({ initial }: Props) {
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState(String(initial[0]?.weightKg ?? ""));
   const [saving, setSaving] = useState(false);
+  const requestError = useRequestError();
   const [error, setError] = useState<string | null>(null);
 
   // Compute chart
@@ -50,21 +54,21 @@ export function WeightTracker({ initial }: Props) {
         body: JSON.stringify({ weightKg: Number(val) }),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(j.error ?? "Failed");
+        setError(requestError(res.status));
+        return;
       }
       const data = (await res.json()) as { row: WeightLog };
       setRows((r) => [data.row, ...r]);
       setOpen(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
     } finally {
       setSaving(false);
     }
   }
 
   async function onDelete(id: string) {
-    if (!confirm(locale === "en" ? "Delete this entry?" : "Bu kaydı sil?")) return;
+    if (!confirm(t("confirmDelete"))) return;
     const res = await fetch(`/api/weight/${id}`, { method: "DELETE" });
     if (res.ok) setRows((r) => r.filter((x) => x.id !== id));
   }
@@ -77,7 +81,7 @@ export function WeightTracker({ initial }: Props) {
           {t("currentWeight")}
         </p>
         <p className="mt-1 text-4xl font-bold tabular-nums">
-          {latest ? latest.weightKg.toFixed(1) : "—"}
+          {latest ? kg(latest.weightKg) : "—"}
           <span className="ml-1 text-base font-normal text-muted-foreground">kg</span>
         </p>
         {rows.length > 1 && (
@@ -88,7 +92,7 @@ export function WeightTracker({ initial }: Props) {
             )}
           >
             {deltaTotal > 0 ? "+" : ""}
-            {deltaTotal.toFixed(1)} kg · {t("sinceStart")}
+            {kg(deltaTotal)} kg · {t("sinceStart")}
           </p>
         )}
       </div>
@@ -124,7 +128,7 @@ export function WeightTracker({ initial }: Props) {
           <div className="flex gap-2">
             <Button type="submit" disabled={saving} className="flex-1">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              {tCommon("save") ?? "Kaydet"}
+              {tCommon("save")}
             </Button>
             <Button
               type="button"
@@ -152,7 +156,7 @@ export function WeightTracker({ initial }: Props) {
                     key={r.id}
                     className="flex-1 rounded-md bg-foreground/40 transition-all"
                     style={{ height: `${Math.max(8, h)}%` }}
-                    title={`${r.weightKg} kg`}
+                    title={`${kg(r.weightKg)} kg`}
                   />
                 );
               })}
@@ -192,7 +196,7 @@ export function WeightTracker({ initial }: Props) {
               >
                 <div className="flex-1">
                   <div className="text-[15px] font-semibold tabular-nums">
-                    {r.weightKg.toFixed(1)} kg
+                    {kg(r.weightKg)} kg
                     {delta !== null && delta !== 0 && (
                       <span
                         className={cn(
@@ -201,7 +205,7 @@ export function WeightTracker({ initial }: Props) {
                         )}
                       >
                         {delta > 0 ? "+" : ""}
-                        {delta.toFixed(1)}
+                        {kg(delta)}
                       </span>
                     )}
                   </div>

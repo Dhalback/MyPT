@@ -1,5 +1,6 @@
 "use client";
 
+import { useRequestError } from "@/i18n/use-request-error";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export function AiSuggest() {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [generating, setGenerating] = useState(false);
   const [starting, setStarting] = useState(false);
+  const requestError = useRequestError();
   const [error, setError] = useState<string | null>(null);
 
   async function generate() {
@@ -35,16 +37,16 @@ export function AiSuggest() {
       const res = await fetch("/api/workouts/suggest", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ locale: locale === "en" ? "en" : "tr" }),
+        body: JSON.stringify({ locale }),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(j.error ?? "Failed");
+        setError(requestError(res.status));
+        return;
       }
       const data = (await res.json()) as Plan;
       setPlan(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
     } finally {
       setGenerating(false);
     }
@@ -65,11 +67,15 @@ export function AiSuggest() {
           })),
         }),
       });
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) {
+        setError(requestError(res.status));
+        return;
+      }
       const data = (await res.json()) as { session: { id: string } };
       router.push(`/workouts/${data.session.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
+    } finally {
       setStarting(false);
     }
   }

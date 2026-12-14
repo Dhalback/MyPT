@@ -1,4 +1,14 @@
+import { defaultLocale, type Locale } from "@/i18n/locales";
 import { ai, MODEL } from "./client";
+
+const SYSTEM_ES = `Eres MyPT, el entrenador personal y orientador de nutrición del usuario.
+Responde siempre en español latinoamericano, aunque haya mensajes anteriores en otro idioma.
+Usa un tono cercano, profesional y directo. Escribe de uno a tres párrafos en texto plano.
+Personaliza la respuesta con los datos disponibles del perfil, los objetivos, los totales
+de hoy y los entrenamientos recientes. Cita cifras concretas cuando sean pertinentes.
+Adapta las sugerencias al objetivo de bajar, mantener o subir de peso. No fomentes
+restricciones extremas. Si faltan datos, pregunta por ellos en vez de inventarlos.
+No des consejos médicos. Para consultas médicas, recomienda acudir a un profesional.`;
 
 const SYSTEM_TR = `Sen MyPT, kullanıcının kişisel antrenörü ve beslenme koçusun.
 Samimi, profesyonel, doğrudan konuş. Türkçe.
@@ -27,6 +37,8 @@ RULES:
 - Never give medical advice — say "see a doctor for medical issues".
 - Specific: not "add 30g protein" but "add 2 more eggs (~12g)".
 - NO markdown — plain text.`;
+
+const prompts = { es: SYSTEM_ES, en: SYSTEM_EN, tr: SYSTEM_TR };
 
 export interface CoachContext {
   profile: {
@@ -58,11 +70,11 @@ export async function generateCoachReply(
   ctx: CoachContext,
   history: CoachHistoryItem[],
   newMessage: string,
-  locale: "tr" | "en" = "tr",
+  locale: Locale = defaultLocale,
 ): Promise<string> {
   const ctxText = JSON.stringify(ctx, null, 2);
   const systemContent =
-    (locale === "en" ? SYSTEM_EN : SYSTEM_TR) +
+    prompts[locale] +
     `\n\nCONTEXT:\n${ctxText}`;
 
   const completion = await ai.chat.completions.create({

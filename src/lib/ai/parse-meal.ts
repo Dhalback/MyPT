@@ -1,3 +1,4 @@
+import { defaultLocale, type Locale } from "@/i18n/locales";
 import { z } from "zod";
 import { ai, MODEL } from "./client";
 
@@ -21,6 +22,21 @@ export const MealParseSchema = z.object({
 });
 
 export type MealParse = z.infer<typeof MealParseSchema>;
+
+const SYSTEM_ES = `Analiza la comida descrita por el usuario. Responde solo con JSON válido, sin formato Markdown.
+Usa español latinoamericano para los nombres, unidades y notas. Reconoce términos regionales
+como palta, marraqueta y porotos. Respeta las cantidades y unidades indicadas. Si falta la
+cantidad, estima una porción habitual e indica el supuesto en notes.
+Estima las calorías y los gramos de proteínas, carbohidratos y grasas de cada alimento.
+Suma los valores individuales para calcular los totales. Conserva estas claves del JSON:
+{
+  "items": [{
+    "name": string, "quantity": number | null, "unit": string | null,
+    "calories": number, "protein_g": number, "carbs_g": number, "fat_g": number
+  }],
+  "total_calories": number, "total_protein_g": number,
+  "total_carbs_g": number, "total_fat_g": number, "notes": string | null
+}`;
 
 const SYSTEM_TR = `Sen bir beslenme uzmanısın. Kullanıcının yediği yemekleri doğal dilden parse edip
 HER ÖĞE için ayrı ayrı kalori ve makro besin tahmini yapacaksın.
@@ -75,14 +91,16 @@ JSON schema:
   "notes": string | null
 }`;
 
+const prompts = { es: SYSTEM_ES, en: SYSTEM_EN, tr: SYSTEM_TR };
+
 export async function parseMeal(
   rawText: string,
-  locale: "tr" | "en" = "tr",
+  locale: Locale = defaultLocale,
 ): Promise<MealParse> {
   const completion = await ai.chat.completions.create({
     model: MODEL,
     messages: [
-      { role: "system", content: locale === "en" ? SYSTEM_EN : SYSTEM_TR },
+      { role: "system", content: prompts[locale] },
       { role: "user", content: rawText },
     ],
     response_format: { type: "json_object" },

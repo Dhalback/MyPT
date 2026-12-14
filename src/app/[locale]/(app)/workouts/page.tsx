@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/require-user-id";
 import { db } from "@/db/client";
 import { workoutSessions } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
@@ -17,11 +17,11 @@ export default async function WorkoutsPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
+  const userId = await requireUserId(locale);
   const rows = await db
     .select()
     .from(workoutSessions)
-    .where(eq(workoutSessions.userId, session!.user.id))
+    .where(eq(workoutSessions.userId, userId))
     .orderBy(desc(workoutSessions.startedAt))
     .limit(50);
 
@@ -74,8 +74,8 @@ export default async function WorkoutsPage({
                 }
                 sublabel={
                   finished
-                    ? `${formatTime(started, locale)} · ${durMin}m`
-                    : `${formatTime(started, locale)} · ${t("rest")}`
+                    ? `${formatTime(started, locale)} · ${durMin} min`
+                    : `${formatTime(started, locale)} · ${t("inProgress")}`
                 }
               />
             );

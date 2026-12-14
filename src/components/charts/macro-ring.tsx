@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 interface Props {
   proteinG: number;
   carbsG: number;
@@ -19,6 +21,7 @@ export function MacroRing({
   centerLabel,
   centerValue,
 }: Props) {
+  const t = useTranslations("dashboard");
   const proteinKcal = proteinG * 4;
   const carbsKcal = carbsG * 4;
   const fatKcal = fatG * 9;
@@ -28,14 +31,14 @@ export function MacroRing({
   const c = 2 * Math.PI * r;
 
   const segments = [
-    { kcal: proteinKcal, color: "#3b82f6", label: "P" }, // blue
-    { kcal: carbsKcal, color: "#f59e0b", label: "K" }, // amber
-    { kcal: fatKcal, color: "#ef4444", label: "Y" }, // red
+    { kcal: proteinKcal, color: "#3b82f6" }, // blue
+    { kcal: carbsKcal, color: "#f59e0b" }, // amber
+    { kcal: fatKcal, color: "#ef4444" }, // red
   ];
 
   let offset = 0;
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-col items-center gap-4 min-[410px]:flex-row">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0">
         <circle
           cx={size / 2}
@@ -95,11 +98,11 @@ export function MacroRing({
         )}
       </svg>
 
-      <ul className="flex-1 space-y-2">
+      <ul className="w-full space-y-2 min-[410px]:flex-1">
         {[
-          { color: "#3b82f6", label: "Protein", g: proteinG },
-          { color: "#f59e0b", label: "Karbonhidrat", g: carbsG },
-          { color: "#ef4444", label: "Yağ", g: fatG },
+          { color: "#3b82f6", label: t("protein"), g: proteinG },
+          { color: "#f59e0b", label: t("carbs"), g: carbsG },
+          { color: "#ef4444", label: t("fat"), g: fatG },
         ].map((m) => (
           <li key={m.label} className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">

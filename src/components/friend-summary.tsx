@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { SectionGroup } from "@/components/ui/section";
 import { Loader2 } from "lucide-react";
@@ -15,6 +15,8 @@ interface Summary {
 }
 
 export function FriendSummary({ username }: { username: string }) {
+  const format = useFormatter();
+  const kg = (value: number) => format.number(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const t = useTranslations("friends");
   const [data, setData] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,12 +29,11 @@ export function FriendSummary({ username }: { username: string }) {
         const d = (await r.json()) as { summary: Summary };
         setData(d.summary);
       } else {
-        const j = (await r.json().catch(() => ({}))) as { error?: string };
-        setError(j.error ?? "Failed");
+        setError(t("summaryError"));
       }
       setLoading(false);
     })();
-  }, [username]);
+  }, [username, t]);
 
   if (loading) {
     return (
@@ -64,11 +65,11 @@ export function FriendSummary({ username }: { username: string }) {
       {typeof data.weightDelta30d === "number" && (
         <SectionGroup title={t("weight")}>
           {data.latestWeight && (
-            <Row label={t("currentWeight")} value={`${data.latestWeight.toFixed(1)} kg`} />
+            <Row label={t("currentWeight")} value={`${kg(data.latestWeight)} kg`} />
           )}
           <Row
             label={t("monthlyDelta")}
-            value={`${data.weightDelta30d > 0 ? "+" : ""}${data.weightDelta30d.toFixed(1)} kg`}
+            value={`${data.weightDelta30d > 0 ? "+" : ""}${kg(data.weightDelta30d)} kg`}
             last
           />
         </SectionGroup>

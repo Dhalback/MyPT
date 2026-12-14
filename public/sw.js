@@ -39,6 +39,12 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(req).then((m) => m || new Response("Offline", { status: 503 }))),
+      .catch(() => caches.match(req).then((m) => m || new Response(offlineMessage(url.pathname), { status: 503 }))),
   );
 });
+
+function offlineMessage(path) {
+  if (path.startsWith("/tr")) return "İnternet bağlantısı yok";
+  if (path.startsWith("/en")) return "Offline";
+  return "Sin conexión";
+}

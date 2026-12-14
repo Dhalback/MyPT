@@ -1,3 +1,5 @@
+import { exerciseName } from "@/i18n/exercises";
+import { defaultLocale, locales } from "@/i18n/locales";
 import { auth } from "@/auth";
 import { db } from "@/db/client";
 import { exercises, workoutEntries, workoutSessions } from "@/db/schema";
@@ -11,7 +13,7 @@ import { z } from "zod";
 export const runtime = "nodejs";
 
 const PostBody = z.object({
-  locale: z.enum(["tr", "en"]).default("tr"),
+  locale: z.enum(locales).default(defaultLocale),
 });
 
 export async function POST(req: Request) {
@@ -32,10 +34,7 @@ export async function POST(req: Request) {
   if (!user.sex || !user.weightKg || !user.heightCm || !user.birthYear) {
     return NextResponse.json(
       {
-        error:
-          locale === "tr"
-            ? "Önce profilini doldur (boy, kilo, yaş, cinsiyet)."
-            : "Fill your profile first (height, weight, age, sex).",
+        error: "Profile incomplete",
       },
       { status: 422 },
     );
@@ -100,7 +99,12 @@ export async function POST(req: Request) {
         },
         recentBodyParts,
         recentExerciseSlugs,
-        availableCatalog: catalog,
+        availableCatalog: catalog.map((exercise) => ({
+          slug: exercise.slug,
+          name: exerciseName(exercise, locale),
+          category: exercise.category,
+          bodyweight: exercise.bodyweight,
+        })),
       },
       locale,
     );
@@ -119,7 +123,7 @@ export async function POST(req: Request) {
       const c = catalogById.get(e.exerciseSlug)!;
       return {
         exerciseId: e.exerciseSlug,
-        exerciseName: locale === "en" ? c.nameEn : c.nameTr,
+        exerciseName: exerciseName(c, locale),
         sets: e.sets,
         reps: e.reps,
       };
@@ -128,10 +132,7 @@ export async function POST(req: Request) {
   if (validEntries.length < 3) {
     return NextResponse.json(
       {
-        error:
-          locale === "tr"
-            ? "AI yeterli geçerli egzersiz öneremedi. Tekrar dene."
-            : "AI could not suggest enough valid exercises. Try again.",
+        error: "AI generation failed",
       },
       { status: 502 },
     );

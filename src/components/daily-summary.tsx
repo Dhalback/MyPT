@@ -25,7 +25,6 @@ export function DailySummary({
   targets: Targets | null;
 }) {
   const t = useTranslations("dashboard");
-  const tCommon = useTranslations("common");
 
   if (!targets) {
     return (
@@ -117,8 +116,8 @@ function MacroCell({
 }) {
   const pct = target > 0 ? Math.min(100, (value / target) * 100) : 0;
   return (
-    <div className={cn("relative px-4 py-4", divider && "before:absolute before:left-0 before:top-3 before:bottom-3 before:w-px before:bg-border")}>
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className={cn("relative px-2 py-4 min-[410px]:px-4", divider && "before:absolute before:left-0 before:top-3 before:bottom-3 before:w-px before:bg-border")}>
+      <p className="text-[10px] font-semibold uppercase break-words text-muted-foreground">
         {label}
       </p>
       <p className="mt-1 text-base font-semibold tabular-nums">

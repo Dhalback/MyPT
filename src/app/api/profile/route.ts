@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/locales";
 import { auth } from "@/auth";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
@@ -15,9 +16,9 @@ const ProfilePatch = z.object({
     .string()
     .min(3)
     .max(20)
-    .regex(/^[a-z0-9_]+$/, "Sadece küçük harf, rakam, _")
+    .regex(/^[a-z0-9_]+$/)
     .optional(),
-  locale: z.enum(["tr", "en"]).optional(),
+  locale: z.enum(locales).optional(),
   sex: z.enum(["male", "female"]).optional(),
   birthYear: z.number().int().min(1900).max(new Date().getFullYear()).optional(),
   heightCm: z.number().min(50).max(260).optional(),
@@ -66,7 +67,7 @@ export async function PATCH(req: Request) {
       .limit(1);
     if (existing[0]) {
       return NextResponse.json(
-        { error: "Bu kullanıcı adı kullanılıyor" },
+        { error: "Username taken" },
         { status: 409 },
       );
     }

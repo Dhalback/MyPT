@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/require-user-id";
 import { db } from "@/db/client";
 import { coachMessages } from "@/db/schema";
 import { asc, eq } from "drizzle-orm";
@@ -13,11 +13,11 @@ export default async function CoachPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
+  const userId = await requireUserId(locale);
   const items = await db
     .select()
     .from(coachMessages)
-    .where(eq(coachMessages.userId, session!.user.id))
+    .where(eq(coachMessages.userId, userId))
     .orderBy(asc(coachMessages.createdAt))
     .limit(200);
 

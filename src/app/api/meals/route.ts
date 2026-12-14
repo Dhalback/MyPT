@@ -1,5 +1,5 @@
+import { defaultLocale, locales } from "@/i18n/locales";
 import { auth } from "@/auth";
-import { db } from "@/db/client";
 import {
   createMealWithItems,
   getMealItems,
@@ -13,7 +13,7 @@ import { z } from "zod";
 const PostBody = z.object({
   rawText: z.string().min(2).max(2000),
   eatenAt: z.string().datetime(),
-  locale: z.enum(["tr", "en"]).default("tr"),
+  locale: z.enum(locales).default(defaultLocale),
 });
 
 export async function POST(req: Request) {

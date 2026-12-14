@@ -1,5 +1,6 @@
 "use client";
 
+import { useRequestError } from "@/i18n/use-request-error";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
@@ -23,6 +24,7 @@ export function MealForm() {
   const [text, setText] = useState("");
   const [time, setTime] = useState(nowTimeValue());
   const [submitting, setSubmitting] = useState(false);
+  const requestError = useRequestError();
   const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(e: FormEvent) {
@@ -41,17 +43,17 @@ export function MealForm() {
         body: JSON.stringify({
           rawText: text.trim(),
           eatenAt: eatenAt.toISOString(),
-          locale: locale === "en" ? "en" : "tr",
+          locale,
         }),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(j.error ?? "Failed");
+        setError(requestError(res.status));
+        return;
       }
       router.push("/");
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
     } finally {
       setSubmitting(false);
     }

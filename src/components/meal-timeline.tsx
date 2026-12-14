@@ -66,8 +66,8 @@ export function MealTimeline({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px]">{m.rawText}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  {Math.round(m.totalCalories)} {tCommon("kcal")} · P{" "}
-                  {Math.round(m.proteinG)} · K {Math.round(m.carbsG)} · Y{" "}
+                  {Math.round(m.totalCalories)} {tCommon("kcal")} · {tCommon("proteinShort")}{" "}
+                  {Math.round(m.proteinG)} · {tCommon("carbsShort")} {Math.round(m.carbsG)} · {tCommon("fatShort")}{" "}
                   {Math.round(m.fatG)}
                 </span>
               </span>

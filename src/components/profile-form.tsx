@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useRequestError } from "@/i18n/use-request-error";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -31,6 +32,7 @@ export function ProfileForm({
   initial: User;
   initialTargets: Targets | null;
 }) {
+  const format = useFormatter();
   const t = useTranslations("profile");
   const tCommon = useTranslations("common");
 
@@ -45,6 +47,7 @@ export function ProfileForm({
   const [targets, setTargets] = useState<Targets | null>(initialTargets);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const requestError = useRequestError();
   const [error, setError] = useState<string | null>(null);
 
   function set<K extends keyof typeof form>(k: K, v: (typeof form)[K]) {
@@ -73,8 +76,8 @@ export function ProfileForm({
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(j.error ?? "Failed");
+        setError(requestError(res.status));
+        return;
       }
       const g = await fetch("/api/profile");
       if (g.ok) {
@@ -82,8 +85,8 @@ export function ProfileForm({
         setTargets(data.targets);
       }
       setSaved(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(requestError());
     } finally {
       setSaving(false);
     }
@@ -109,7 +112,7 @@ export function ProfileForm({
               set("username", e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
             }
             autoComplete="username"
-            placeholder="kullaniciadi"
+            placeholder={t("usernamePlaceholder")}
             minLength={3}
             maxLength={20}
           />
@@ -174,7 +177,7 @@ export function ProfileForm({
           <SectionGroup title={t("detected")}>
             <DetectedRow
               label={t("bmi")}
-              value={`${targets.bmi}`}
+              value={format.number(targets.bmi)}
               hint={bmiLabel}
             />
             <DetectedRow
@@ -196,9 +199,9 @@ export function ProfileForm({
               <Stat label={t("targetCalories")} value={targets.target} unit={tCommon("kcal")} highlight />
             </div>
             <div className="grid grid-cols-3 gap-px bg-border">
-              <Stat label="P" value={targets.proteinG} unit="g" small />
-              <Stat label="K" value={targets.carbsG} unit="g" small />
-              <Stat label="Y" value={targets.fatG} unit="g" small />
+              <Stat label={tCommon("proteinShort")} value={targets.proteinG} unit="g" small />
+              <Stat label={tCommon("carbsShort")} value={targets.carbsG} unit="g" small />
+              <Stat label={tCommon("fatShort")} value={targets.fatG} unit="g" small />
             </div>
           </SectionGroup>
         </>

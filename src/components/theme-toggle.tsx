@@ -1,28 +1,33 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Moon, Sun, Monitor } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
+// Keep the server and first client render independent of the device theme.
+const subscribe = () => () => {};
+
 export function ThemeToggle() {
+  const t = useTranslations("settings");
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
   if (!mounted) {
     return <div className="h-9 w-24 rounded-full bg-muted" aria-hidden />;
   }
 
   const options = [
-    { value: "light", icon: Sun, label: "Light" },
-    { value: "system", icon: Monitor, label: "System" },
-    { value: "dark", icon: Moon, label: "Dark" },
+    { value: "light", icon: Sun, label: t("themeLight") },
+    { value: "system", icon: Monitor, label: t("themeSystem") },
+    { value: "dark", icon: Moon, label: t("themeDark") },
   ] as const;
 
   return (
     <div
       role="radiogroup"
+      aria-label={t("theme")}
       className="inline-flex items-center gap-0.5 rounded-full border border-border bg-muted/50 p-0.5"
     >
       {options.map(({ value, icon: Icon, label }) => (
